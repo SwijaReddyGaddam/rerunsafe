@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rerunsafe"
+version = "0.1.0"
+description = "Daily ad-install loads in Dagster where any mix of reruns, backfills and failed runs converges to a clean rebuild."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "rerunsafe contributors" }]
+dependencies = [
+  "dagster~=1.13",
+  "duckdb~=2.0",
+  "pyarrow~=26.0",
+  "polars~=2.2",
+  "numpy~=2.5",
+  "typer~=0.29",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5", "pyyaml>=6"]
+
+[project.scripts]
+rerunsafe = "rerunsafe.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rerunsafe"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+  "error",
+  "ignore::dagster.PreviewWarning",
+  "ignore::dagster.BetaWarning",
+  "ignore::dagster.SupersessionWarning",
+  "ignore::DeprecationWarning:dagster.*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".tmp", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option", "typer.Argument"]
